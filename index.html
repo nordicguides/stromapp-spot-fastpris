@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotpris eller fastpris – sammenlign med egne tall – StrømApp</title>
+<meta name="description" content="Sammenlign en spotprisavtale og en fastprisavtale med tall du selv skriver inn. Kalkulatoren henter ikke live priser. Fra StrømApp.">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+:root{
+  --brand:#1562B6;--ink:#0E2E57;--accent:#1e73be;--deep:#082040;
+  --yellow:#FFD44D;--paper:#f5f8fc;--muted:#4a5f78;--line:#d5e0ec;--white:#fff;--ok:#0a7a3e;
+}
+*{box-sizing:border-box}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--brand);color:#f5f8fc;padding:16px 20px}
+header .wrap,main,footer .wrap{max-width:720px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;margin:0;font-weight:700;font-size:1.05rem;color:#f5f8fc;text-decoration:none}
+.brand img{width:36px;height:36px;border-radius:8px;display:block;background:#fff}
+main{padding:28px 20px 64px}
+h1{font-size:1.65rem;line-height:1.25;margin:0 0 10px}
+.lead{color:var(--muted);margin:0 0 22px}
+form,fieldset{border:0;margin:0;padding:0}
+.card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px;margin:0 0 18px}
+.grid{display:grid;gap:14px}
+@media(min-width:640px){.grid-2{grid-template-columns:1fr 1fr}.grid-3{grid-template-columns:1fr 1fr 1fr}}
+label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.02em;margin:0 0 6px;color:var(--ink)}
+.hint{display:block;font-weight:500;color:var(--muted);font-size:.78rem;margin-top:2px}
+input,select{width:100%;font:16px/1.4 system-ui,sans-serif;padding:12px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+.unit{position:relative}
+.unit input{padding-right:4.6rem}
+.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;pointer-events:none}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 6px}
+button{appearance:none;border:0;border-radius:10px;padding:12px 18px;font:700 16px/1.2 system-ui,sans-serif;cursor:pointer}
+button.calc{background:var(--yellow);color:var(--deep)}
+button.reset{background:#e8eef5;color:var(--ink)}
+button:focus{outline:2px solid var(--brand);outline-offset:2px}
+#result{display:none;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px;margin:8px 0 18px}
+#result.show{display:block}
+#result h2{margin:0 0 10px;font-size:1.15rem}
+.figures{display:grid;gap:10px;margin:0 0 12px}
+@media(min-width:540px){.figures{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}}
+.fig{background:var(--paper);border-radius:10px;padding:12px 14px}
+.fig .k{display:block;font-size:.78rem;color:var(--muted)}
+.fig .v{display:block;font-size:1.25rem;font-weight:750;margin-top:2px}
+.fig.hl{background:#e8f1fb;border:1px solid #c5daf0}
+.note,.error{font-size:.9rem;color:var(--muted);margin:0 0 8px}
+.error{color:#9b1c1c}
+.formula{font-size:.88rem;background:var(--paper);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+footer{border-top:1px solid var(--line);padding:18px 20px 28px;color:var(--muted);font-size:.88rem}
+footer a{color:var(--brand)}
+a.home{display:inline-block;margin-top:6px;font-weight:700;color:var(--brand)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="https://xn--strmapp-s1a.no/">
+      <img src="favicon.png" width="36" height="36" alt="">
+      StrømApp
+    </a>
+  </div>
+</header>
+<main>
+  <h1>Spotpris eller fastpris</h1>
+  <p class="lead">Sett inn forbruk, spotpris (eller et snitt du selv velger), påslag, fastpris og fastbeløp. Kalkulatoren viser bare forskjellen mellom tallene dine.</p>
+  
+<form id="f" novalidate>
+  <div class="card">
+    <label for="kwh">Forbruk <span class="hint">Samme tall brukes på begge avtalene</span></label>
+    <div class="grid grid-2">
+      <div class="unit"><input id="kwh" name="kwh" type="number" inputmode="decimal" min="0" step="any" required placeholder=""><span>kWh</span></div>
+      <div>
+        <select id="period" name="period">
+          <option value="year" selected>per år</option>
+          <option value="month">per måned</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 style="margin:0 0 12px;font-size:1.05rem">Spotprisavtale (dine tall)</h2>
+    <div class="grid grid-3">
+      <div>
+        <label for="spot">Spotpris eller snitt <span class="hint">øre/kWh du selv oppgir</span></label>
+        <div class="unit"><input id="spot" type="number" inputmode="decimal" step="any" required placeholder=""><span>øre/kWh</span></div>
+      </div>
+      <div>
+        <label for="paslag">Påslag</label>
+        <div class="unit"><input id="paslag" type="number" inputmode="decimal" step="any" value="0" placeholder="0"><span>øre/kWh</span></div>
+      </div>
+      <div>
+        <label for="spotfast">Fastbeløp</label>
+        <div class="unit"><input id="spotfast" type="number" inputmode="decimal" step="any" value="0" placeholder="0"><span>kr/mnd</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 style="margin:0 0 12px;font-size:1.05rem">Fastprisavtale (dine tall)</h2>
+    <div class="grid grid-2">
+      <div>
+        <label for="fastpris">Fastpris</label>
+        <div class="unit"><input id="fastpris" type="number" inputmode="decimal" step="any" required placeholder=""><span>øre/kWh</span></div>
+      </div>
+      <div>
+        <label for="fastfast">Fastbeløp</label>
+        <div class="unit"><input id="fastfast" type="number" inputmode="decimal" step="any" value="0" placeholder="0"><span>kr/mnd</span></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="submit" class="calc">Sammenlign</button>
+      <button type="reset" class="reset">Nullstill</button>
+    </div>
+  </div>
+</form>
+
+  <div id="result" aria-live="polite"></div>
+  <p class="note">Kalkulatoren bruker bare tallene du selv skriver inn. Den henter ikke live strømpriser og er ikke et tilbud. Gjeldende pris og vilkår finner du hos leverandøren.</p>
+  <p><a class="home" href="https://xn--strmapp-s1a.no/">Gå til StrømApp</a></p>
+</main>
+<footer>
+  <div class="wrap">StrømApp er en sammenligningstjeneste og ikke en strømleverandør. Kalkulatoren henter ikke priser fra nettet.</div>
+</footer>
+<script>
+
+function num(id){
+  const raw = document.getElementById(id).value.trim().replace(',', '.');
+  if(raw === '') return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
+function kr(n){
+  return n.toLocaleString('nb-NO', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' kr';
+}
+const form = document.getElementById('f');
+const box = document.getElementById('result');
+form.addEventListener('submit', function(e){
+  e.preventDefault();
+  const usage = num('kwh');
+  const spot = num('spot');
+  const fastpris = num('fastpris');
+  let paslag = num('paslag');
+  let spotfast = num('spotfast');
+  let fastfast = num('fastfast');
+  if(paslag === null) paslag = 0;
+  if(spotfast === null) spotfast = 0;
+  if(fastfast === null) fastfast = 0;
+  if(usage === null || usage < 0 || spot === null || fastpris === null){
+    box.className = 'show';
+    box.innerHTML = '<p class="error">Fyll inn forbruk, spotpris og fastpris med egne tall. Påslag og fastbeløp kan være 0.</p>';
+    return;
+  }
+  const yearly = document.getElementById('period').value === 'year';
+  const monthKwh = yearly ? usage / 12 : usage;
+  const spotMonth = monthKwh * (spot + paslag) / 100 + spotfast;
+  const fixedMonth = monthKwh * fastpris / 100 + fastfast;
+  const spotYear = spotMonth * 12;
+  const fixedYear = fixedMonth * 12;
+  const diffYear = spotYear - fixedYear;
+  let verdict;
+  if(Math.abs(diffYear) < 0.005){
+    verdict = 'Med tallene du har skrevet inn blir årskostnaden den samme.';
+  } else if(diffYear > 0){
+    verdict = 'Med tallene du har skrevet inn blir fastprisavtale ' + kr(diffYear) + ' lavere per år.';
+  } else {
+    verdict = 'Med tallene du har skrevet inn blir spotprisavtale ' + kr(-diffYear) + ' lavere per år.';
+  }
+  box.className = 'show';
+  box.innerHTML = `
+    <h2>Sammenligning med dine tall</h2>
+    <p class="formula">Månedskostnad spot = kWh per måned × (spot + påslag) ÷ 100 + fastbeløp. Månedskostnad fastpris = kWh per måned × fastpris ÷ 100 + fastbeløp.</p>
+    <div class="figures">
+      <div class="fig ${spotYear <= fixedYear ? 'hl' : ''}"><span class="k">Spotpris, per måned</span><span class="v">${kr(spotMonth)}</span></div>
+      <div class="fig ${fixedYear <= spotYear ? 'hl' : ''}"><span class="k">Fastpris, per måned</span><span class="v">${kr(fixedMonth)}</span></div>
+      <div class="fig ${spotYear <= fixedYear ? 'hl' : ''}"><span class="k">Spotpris, per år</span><span class="v">${kr(spotYear)}</span></div>
+      <div class="fig ${fixedYear <= spotYear ? 'hl' : ''}"><span class="k">Fastpris, per år</span><span class="v">${kr(fixedYear)}</span></div>
+    </div>
+    <p>${verdict}</p>
+    <p class="note">Dette er ikke et varsel om fremtidig spotpris. Sett inn et snitt du selv velger, og husk at faktisk spot svinger time for time og mellom prisområder.</p>
+  `;
+});
+form.addEventListener('reset', function(){ box.className=''; box.innerHTML=''; });
+
+</script>
+</body>
+</html>
